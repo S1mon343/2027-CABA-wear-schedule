@@ -268,6 +268,8 @@
       const [newInstTitle, setNewInstTitle] = useState('');
       const [newInstUrl, setNewInstUrl] = useState('');
       const [tempShareUrl, setTempShareUrl] = useState(shareUrl);
+      const [lastAction, setLastAction] = useState(null);
+      const undoTimerRef = React.useRef(null);
       const [syncStatus, setSyncStatus] = useState(CLOUD_DOC_REF ? 'connecting' : 'local');
       const isRemoteUpdateRef = React.useRef(false);
 
@@ -357,6 +359,10 @@
 
       const toggleAttendance = (monthIndex, memberId) => {
         const key = `${TARGET_YEAR}_${monthIndex}_${memberId}`;
+        const memberName = memberMap[memberId]?.name || 'Member';
+        const prevRecord = attendance[key] ? { ...attendance[key] } : null;
+        const willBeCompleted = !prevRecord?.completed;
+
         setState((prev) => {
           const existing = prev.attendance[key];
           return {
@@ -373,6 +379,35 @@
             }
           };
         });
+
+        // Show "Whoops / Undo" toast for 8 seconds
+        if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+        setLastAction({
+          key,
+          prevRecord,
+          memberName,
+          monthName: MONTHS[monthIndex],
+          willBeCompleted
+        });
+        undoTimerRef.current = setTimeout(() => {
+          setLastAction(null);
+        }, 8000);
+      };
+
+      const handleUndo = () => {
+        if (!lastAction) return;
+        const { key, prevRecord } = lastAction;
+        setState((prev) => {
+          const nextAttendance = { ...prev.attendance };
+          if (prevRecord) {
+            nextAttendance[key] = prevRecord;
+          } else {
+            delete nextAttendance[key];
+          }
+          return { ...prev, attendance: nextAttendance };
+        });
+        if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+        setLastAction(null);
       };
 
       const addMember = (e) => {
@@ -794,6 +829,36 @@
                   <input type="url" value={tempShareUrl} onChange={(e) => setTempShareUrl(e.target.value)} placeholder="https://your-station-app.netlify.app" className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-sky-500" />
                   <button type="submit" className="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">Save URL</button>
                 </form>
+              </div>
+            </div>
+          )}
+
+          {/* Whoops / Undo Toast */}
+          {lastAction && (
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md bg-slate-900 border border-amber-500/50 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-100 truncate">
+                  {lastAction.willBeCompleted ? 'Marked complete' : 'Unmarked'}: {lastAction.memberName}
+                </p>
+                <p className="text-[11px] text-slate-400">{lastAction.monthName} {TARGET_YEAR}</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={handleUndo}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl shadow"
+                >
+                  Whoops! Undo
+                </button>
+                <button
+                  onClick={() => {
+                    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+                    setLastAction(null);
+                  }}
+                  className="p-1 text-slate-400 hover:text-white"
+                  aria-label="Dismiss"
+                >
+                  <IconX className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           )}
