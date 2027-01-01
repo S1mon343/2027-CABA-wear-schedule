@@ -700,20 +700,20 @@
 
           {/* Station Settings Modal */}
           {showManager && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[88vh]">
-                <div className="p-6 border-b border-slate-800 flex justify-between items-center">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/90 backdrop-blur-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[88vh]">
+                <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                   <div>
                     <h2 className="text-xl font-bold">Station Settings</h2>
-                    <p className="text-slate-400 text-xs mt-0.5">Manage crew roster & training instructions</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Manage crew roster & training instructions</p>
                   </div>
-                  <button onClick={() => setShowManager(false)} className="p-2 bg-slate-800 rounded-full text-slate-400 hover:text-white"><IconX /></button>
+                  <button onClick={() => setShowManager(false)} className="p-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><IconX /></button>
                 </div>
                 <div className="p-6 overflow-y-auto space-y-6">
                   <section className="space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">Training Instructions Library ({instructions.length})</h3>
-                    <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-                      <input type="text" value={newInstTitle} onChange={(e) => setNewInstTitle(e.target.value)} placeholder="Instruction / Drill Title (optional)" className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500" />
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Training Instructions Library ({instructions.length})</h3>
+                    <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+                      <input type="text" value={newInstTitle} onChange={(e) => setNewInstTitle(e.target.value)} placeholder="Instruction / Drill Title (optional)" className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500" />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs text-slate-500">Upload a PDF from your device (max 3 MB):</p>
                         <label className="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
@@ -721,27 +721,27 @@
                           <input type="file" accept="application/pdf" onChange={handlePdfUpload} className="hidden" />
                         </label>
                       </div>
-                      {pdfError && <p className="text-xs text-red-400">{pdfError}</p>}
-                      <form onSubmit={addInstructionUrl} className="flex gap-2 pt-2 border-t border-slate-800/80">
-                        <input type="url" value={newInstUrl} onChange={(e) => setNewInstUrl(e.target.value)} placeholder="Or paste a link (Google Drive, SharePoint, SOP URL)" className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
-                        <button type="submit" className="bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700">Add Link</button>
+                      {pdfError && <p className="text-xs text-red-600 dark:text-red-400">{pdfError}</p>}
+                      <form onSubmit={addInstructionUrl} className="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                        <input type="url" value={newInstUrl} onChange={(e) => setNewInstUrl(e.target.value)} placeholder="Or paste a link (Google Drive, SharePoint, SOP URL)" className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500" />
+                        <button type="submit" className="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold px-4 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700">Add Link</button>
                       </form>
                     </div>
                     {instructions.length > 0 && (
                       <div className="space-y-2">
                         {instructions.map((item) => (
-                          <div key={item.id} className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2.5">
+                          <div key={item.id} className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5">
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-slate-200 truncate">{item.title}</p>
+                              <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{item.title}</p>
                               <p className="text-[10px] uppercase tracking-wider text-slate-500">{item.type === 'pdf' ? 'Uploaded PDF' : 'Web Link'}</p>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               {item.type === 'pdf' ? (
-                                <button onClick={() => { setShowManager(false); setActivePdf(item); }} className="text-xs bg-amber-500/20 text-amber-300 font-semibold px-2.5 py-1 rounded-lg">Open</button>
+                                <button onClick={() => { setShowManager(false); setActivePdf(item); }} className="text-xs bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold px-2.5 py-1 rounded-lg">Open</button>
                               ) : (
-                                <a href={item.data} target="_blank" rel="noopener noreferrer" className="text-xs bg-sky-500/20 text-sky-300 font-semibold px-2.5 py-1 rounded-lg">Open</a>
+                                <a href={item.data} target="_blank" rel="noopener noreferrer" className="text-xs bg-sky-500/20 text-sky-700 dark:text-sky-300 font-semibold px-2.5 py-1 rounded-lg">Open</a>
                               )}
-                              <button onClick={() => removeInstruction(item.id)} className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg"><IconTrash /></button>
+                              <button onClick={() => removeInstruction(item.id)} className="p-1.5 text-slate-500 hover:text-red-500 dark:hover:text-red-400 rounded-lg"><IconTrash /></button>
                             </div>
                           </div>
                         ))}
@@ -750,17 +750,17 @@
                   </section>
 
                   <section>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Crew Roster ({members.length})</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Crew Roster ({members.length})</h3>
                     <p className="text-xs text-slate-500 mb-3">Adding or removing members only updates future unlocked months.</p>
                     <form onSubmit={addMember} className="flex gap-2 mb-4">
-                      <input type="text" value={newMemberName} onChange={(e) => setNewMemberName(e.target.value)} placeholder="Add full name..." className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
-                      <button type="submit" className="bg-blue-600 hover:bg-blue-500 px-4 py-2.5 rounded-xl text-sm font-bold">Add</button>
+                      <input type="text" value={newMemberName} onChange={(e) => setNewMemberName(e.target.value)} placeholder="Add full name..." className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500" />
+                      <button type="submit" className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-sm font-bold">Add</button>
                     </form>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {members.map((m) => (
-                        <div key={m.id} className="flex items-center justify-between px-3.5 py-2.5 bg-slate-950/60 border border-slate-800 rounded-xl">
+                        <div key={m.id} className="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl">
                           <span className="text-sm font-medium">{m.name}</span>
-                          <button onClick={() => removeMember(m.id)} className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg"><IconTrash /></button>
+                          <button onClick={() => removeMember(m.id)} className="p-1.5 text-slate-500 hover:text-red-500 dark:hover:text-red-400 rounded-lg"><IconTrash /></button>
                         </div>
                       ))}
                     </div>
@@ -772,22 +772,22 @@
 
           {/* Instructions Picker Modal */}
           {showInstructionsPicker && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
-                <div className="p-5 border-b border-slate-800 flex justify-between items-center">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/90 backdrop-blur-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden">
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                   <h2 className="text-lg font-bold">Choose Training Instructions</h2>
-                  <button onClick={() => setShowInstructionsPicker(false)} className="p-1.5 bg-slate-800 rounded-full text-slate-400 hover:text-white"><IconX /></button>
+                  <button onClick={() => setShowInstructionsPicker(false)} className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><IconX /></button>
                 </div>
                 <div className="p-5 max-h-[65vh] overflow-y-auto space-y-2.5">
                   {instructions.map((item) => item.type === 'pdf' ? (
-                    <button key={item.id} onClick={() => { setShowInstructionsPicker(false); setActivePdf(item); }} className="w-full flex items-center justify-between p-3.5 bg-slate-950/60 hover:bg-amber-500/10 border border-slate-800 rounded-2xl text-left">
-                      <span className="text-sm font-bold text-slate-100 truncate">{item.title}</span>
-                      <span className="text-xs font-bold text-amber-400">Open →</span>
+                    <button key={item.id} onClick={() => { setShowInstructionsPicker(false); setActivePdf(item); }} className="w-full flex items-center justify-between p-3.5 bg-slate-50 hover:bg-amber-50 dark:bg-slate-950/60 dark:hover:bg-amber-500/10 border border-slate-200 dark:border-slate-800 rounded-2xl text-left">
+                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{item.title}</span>
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">Open →</span>
                     </button>
                   ) : (
-                    <a key={item.id} href={item.data} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-between p-3.5 bg-slate-950/60 hover:bg-sky-500/10 border border-slate-800 rounded-2xl text-left">
-                      <span className="text-sm font-bold text-slate-100 truncate">{item.title}</span>
-                      <span className="text-xs font-bold text-sky-400">Open →</span>
+                    <a key={item.id} href={item.data} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-between p-3.5 bg-slate-50 hover:bg-sky-50 dark:bg-slate-950/60 dark:hover:bg-sky-500/10 border border-slate-200 dark:border-slate-800 rounded-2xl text-left">
+                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{item.title}</span>
+                      <span className="text-xs font-bold text-sky-600 dark:text-sky-400">Open →</span>
                     </a>
                   ))}
                 </div>
@@ -797,18 +797,18 @@
 
           {/* PDF Viewer Modal */}
           {activePdf && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 w-full max-w-5xl h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/90 backdrop-blur-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 w-full max-w-5xl h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                   <h2 className="text-sm lg:text-base font-bold truncate">{activePdf.title || activePdf.fileName}</h2>
                   <div className="flex items-center gap-2 shrink-0">
                     {activePdfUrl && <a href={activePdfUrl} target="_blank" rel="noopener noreferrer" className="text-xs bg-amber-500 text-slate-950 px-3 py-1.5 rounded-lg font-bold">Open in New Tab</a>}
-                    {activePdf.data && <a href={activePdf.data} download={activePdf.fileName || 'instructions.pdf'} className="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg font-semibold border border-slate-700">Download</a>}
-                    <button onClick={() => setActivePdf(null)} className="p-1.5 bg-slate-800 rounded-full text-slate-400 hover:text-white"><IconX /></button>
+                    {activePdf.data && <a href={activePdf.data} download={activePdf.fileName || 'instructions.pdf'} className="text-xs bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-lg font-semibold border border-slate-300 dark:border-slate-700">Download</a>}
+                    <button onClick={() => setActivePdf(null)} className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><IconX /></button>
                   </div>
                 </div>
-                <div className="flex-1 bg-slate-950">
-                  {activePdfUrl ? <iframe src={activePdfUrl} title={activePdf.title} className="w-full h-full border-0" /> : <div className="h-full flex items-center justify-center text-slate-400 text-sm">Preparing PDF...</div>}
+                <div className="flex-1 bg-slate-100 dark:bg-slate-950">
+                  {activePdfUrl ? <iframe src={activePdfUrl} title={activePdf.title} className="w-full h-full border-0" /> : <div className="h-full flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">Preparing PDF...</div>}
                 </div>
               </div>
             </div>
@@ -816,24 +816,24 @@
 
           {/* Completions List Modal */}
           {showCompletions && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-                <div className="p-5 border-b border-slate-800 flex justify-between items-center">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/90 backdrop-blur-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+                <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                   <h2 className="text-lg font-bold">{TARGET_YEAR} Completions List</h2>
-                  <button onClick={() => setShowCompletions(false)} className="p-1.5 bg-slate-800 rounded-full text-slate-400 hover:text-white"><IconX /></button>
+                  <button onClick={() => setShowCompletions(false)} className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><IconX /></button>
                 </div>
                 <div className="p-5 overflow-y-auto space-y-2">
                   {completionsList.map((m) => (
-                    <div key={m.id} className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl border bg-slate-950/50 border-slate-800">
+                    <div key={m.id} className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-medium truncate">{m.name}</span>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.completedMonths.length > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${m.completedMonths.length > 0 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                           {m.completedMonths.length} completed
                         </span>
                       </div>
                       {m.completedMonths.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
-                          {m.completedMonths.map((mon) => <span key={`${m.id}_${mon}`} className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 px-1.5 py-0.5 rounded">{mon}</span>)}
+                          {m.completedMonths.map((mon) => <span key={`${m.id}_${mon}`} className="text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded">{mon}</span>)}
                         </div>
                       ) : (
                         <span className="text-[11px] text-slate-500">No drills completed yet</span>
@@ -847,27 +847,27 @@
 
           {/* Phone QR Code Modal */}
           {showQR && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-              <div className="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/90 backdrop-blur-sm">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-lg font-bold">Open on Your Phone</h2>
-                  <button onClick={() => setShowQR(false)} className="p-1.5 bg-slate-800 rounded-full text-slate-400 hover:text-white"><IconX /></button>
+                  <button onClick={() => setShowQR(false)} className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"><IconX /></button>
                 </div>
                 {effectiveShareUrl ? (
                   <>
-                    <div className="bg-white p-3 rounded-2xl inline-block mx-auto">
+                    <div className="bg-white p-3 rounded-2xl inline-block mx-auto border border-slate-200 dark:border-0">
                       <img src={qrImageUrl} alt="Scan to open CABA Schedule" className="w-48 h-48 block" />
                     </div>
-                    <p className="text-xs text-slate-400">Scan with your phone camera or share this link in Teams.</p>
-                    <p className="text-[10px] text-slate-500 break-all bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">{effectiveShareUrl}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Scan with your phone camera or share this link in Teams.</p>
+                    <p className="text-[10px] text-slate-600 dark:text-slate-500 break-all bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5">{effectiveShareUrl}</p>
                   </>
                 ) : (
-                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs text-amber-200">
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs text-amber-800 dark:text-amber-200">
                     Host this <span className="font-bold">index.html</span> file (e.g. on Netlify Drop or GitHub Pages) and paste the <span className="font-bold">https://</span> link below to generate a scannable QR code.
                   </div>
                 )}
                 <form onSubmit={saveShareUrl} className="flex gap-2">
-                  <input type="url" value={tempShareUrl} onChange={(e) => setTempShareUrl(e.target.value)} placeholder="https://your-station-app.netlify.app" className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-sky-500" />
+                  <input type="url" value={tempShareUrl} onChange={(e) => setTempShareUrl(e.target.value)} placeholder="https://your-station-app.netlify.app" className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500" />
                   <button type="submit" className="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-xl text-xs font-bold shrink-0">Save URL</button>
                 </form>
               </div>
@@ -876,12 +876,12 @@
 
           {/* Whoops / Undo Toast */}
           {lastAction && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md bg-slate-900 border border-amber-500/50 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md bg-white dark:bg-slate-900 border border-amber-500/50 rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-100 truncate">
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                   {lastAction.willBeCompleted ? 'Marked complete' : 'Unmarked'}: {lastAction.memberName}
                 </p>
-                <p className="text-[11px] text-slate-400">{lastAction.monthName} {TARGET_YEAR}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{lastAction.monthName} {TARGET_YEAR}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -895,7 +895,7 @@
                     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
                     setLastAction(null);
                   }}
-                  className="p-1 text-slate-400 hover:text-white"
+                  className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   aria-label="Dismiss"
                 >
                   <IconX className="w-3.5 h-3.5" />
