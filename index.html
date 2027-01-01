@@ -11,6 +11,9 @@
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <!-- Babel for in-browser JSX compilation -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Firebase Compat SDKs for live cloud sync across Station PC & Phones -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     @keyframes cabaBounce {
       0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
@@ -43,6 +46,38 @@
     const TARGET_YEAR = 2027;
     const SLOTS_PER_MONTH = 4;
     const STORAGE_KEY = 'caba_station_dashboard_2027_standalone_v1';
+
+    // === LIVE CLOUD SYNC CONFIG (Firebase) ===
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA4SI4X_Pciakpm_Xp3ioR85mHD096AyZ4",
+      authDomain: "caba-yearly-schedule.firebaseapp.com",
+      projectId: "caba-yearly-schedule",
+      storageBucket: "caba-yearly-schedule.firebasestorage.app",
+      messagingSenderId: "658039928916",
+      appId: "1:658039928916:web:be07700854e1d06db2d5c1",
+      measurementId: "G-6TH8K2DF7F"
+    };
+
+    const isCloudConfigured = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.startsWith('PASTE_') &&
+      window.firebase
+    );
+
+    let cloudDb = null;
+    if (isCloudConfigured) {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        cloudDb = firebase.firestore();
+      } catch (err) {
+        console.warn('Firebase init failed, falling back to localStorage:', err);
+      }
+    }
+    const CLOUD_DOC_REF = cloudDb
+      ? cloudDb.collection('caba_schedules').doc(`station_${TARGET_YEAR}`)
+      : null;
 
     const MONTHS = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -105,11 +140,6 @@
     const IconFile = ({ className = 'w-4 h-4' }) => (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
-      </svg>
-    );
-    const IconLink = ({ className = 'w-4 h-4' }) => (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
       </svg>
     );
     const IconTrash = ({ className = 'w-4 h-4' }) => (
@@ -238,12 +268,53 @@
       const [newInstTitle, setNewInstTitle] = useState('');
       const [newInstUrl, setNewInstUrl] = useState('');
       const [tempShareUrl, setTempShareUrl] = useState(shareUrl);
+      const [syncStatus, setSyncStatus] = useState(CLOUD_DOC_REF ? 'connecting' : 'local');
+      const isRemoteUpdateRef = React.useRef(false);
 
+      // Listen for live updates from other devices (Station PC <-> Phones)
+      useEffect(() => {
+        if (!CLOUD_DOC_REF) return;
+        const unsubscribe = CLOUD_DOC_REF.onSnapshot(
+          (docSnap) => {
+            if (docSnap.exists) {
+              const data = docSnap.data();
+              if (data && Array.isArray(data.members)) {
+                isRemoteUpdateRef.current = true;
+                setState({
+                  members: data.members,
+                  attendance: data.attendance || {},
+                  savedSchedule: data.savedSchedule || {},
+                  instructions: Array.isArray(data.instructions) ? data.instructions : [],
+                  shareUrl: data.shareUrl || ''
+                });
+              }
+            } else {
+              // First time running: seed the cloud database with the initial schedule
+              CLOUD_DOC_REF.set(state).catch((err) => console.warn('Cloud seed failed:', err));
+            }
+            setSyncStatus('live');
+          },
+          (err) => {
+            console.warn('Cloud sync error:', err);
+            setSyncStatus('error');
+          }
+        );
+        return () => unsubscribe();
+      }, []);
+
+      // Save to localStorage and push updates to the cloud
       useEffect(() => {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
-          console.warn('Could not save schedule:', err);
+          console.warn('Could not save schedule locally:', err);
+        }
+        if (CLOUD_DOC_REF) {
+          if (isRemoteUpdateRef.current) {
+            isRemoteUpdateRef.current = false;
+            return;
+          }
+          CLOUD_DOC_REF.set(state).catch((err) => console.warn('Could not push to cloud:', err));
         }
       }, [state]);
 
@@ -408,6 +479,20 @@
                   <span className="inline-flex items-center gap-1 bg-blue-500/15 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full text-[11px] font-semibold">
                     <IconCalendar />
                     {daysUntilDrill > 0 ? `${daysUntilDrill}d to ${MONTHS[activeMonthIndex]} drill` : daysUntilDrill === 0 ? 'Drill Night Today!' : `${MONTHS[activeMonthIndex]} drill passed`}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                      syncStatus === 'live'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : syncStatus === 'connecting'
+                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                        : syncStatus === 'error'
+                        ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                        : 'bg-slate-800 text-slate-400 border-slate-700'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'live' ? 'bg-emerald-400 animate-pulse' : syncStatus === 'connecting' ? 'bg-amber-400' : syncStatus === 'error' ? 'bg-red-400' : 'bg-slate-500'}`} />
+                    {syncStatus === 'live' ? 'Live Cloud Sync' : syncStatus === 'connecting' ? 'Connecting...' : syncStatus === 'error' ? 'Sync Error' : 'Local Only'}
                   </span>
                 </p>
               </div>
@@ -702,7 +787,7 @@
                   </>
                 ) : (
                   <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs text-amber-200">
-                    Host this <span className="font-bold">index.html</span> file (e.g. on Netlify Drop) and paste the <span className="font-bold">https://</span> link below to generate a scannable QR code.
+                    Host this <span className="font-bold">index.html</span> file (e.g. on Netlify Drop or GitHub Pages) and paste the <span className="font-bold">https://</span> link below to generate a scannable QR code.
                   </div>
                 )}
                 <form onSubmit={saveShareUrl} className="flex gap-2">
